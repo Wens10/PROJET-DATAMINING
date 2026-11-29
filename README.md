@@ -61,7 +61,19 @@ Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vé
 ### Q7. Les vrais types de séjours
 ### Q8. Une politique par type de séjour
 ### Q9. Les réservations à bloquer
+**Compréhension.** Il faut séparer les réservations impossibles (erreurs de saisie), à bloquer, des réservations rares mais réelles, à ne pas perdre. Le problème est non supervisé.
 
+**Méthode.** Quatre règles métier : plus de 30 nuits, prix nul, prix à plus de 50 % de la médiane de sa catégorie et de sa saison, plus de 4 personnes hors groupe. Puis DBSCAN sur les variables standardisées (nuits, personnes, écart de prix, délai), avec les points de bruit (-1) comme atypiques. On choisit min_samples = 8, et eps = 1,0 au coude de la courbe des distances au 8e voisin.
+
+**Vérifications.** R1 et R2 retrouvent exactement les 6 anomalies du socle. DBSCAN les classe aussi toutes les 6 en bruit, et le reste vrai pour eps entre 0,8 et 1,2. Les dossiers signalés par DBSCAN seul sont des réservations très anticipées, souvent des groupes, donc des clients réels.
+
+**Résultat.** 6 dossiers à bloquer (0,5 par mois) et 25 à vérifier (2,1 par mois), soit 3,9 % des réservations.
+
+**Décision.** Blocage automatique seulement pour plus de 30 nuits ou un prix à 0 €. Vérification manuelle sous 24 h pour le reste, sans jamais bloquer sur DBSCAN seul.
+
+**Gain.** La charge est faible (environ 2 à 3 dossiers par mois). La grille tarifaire et la surréservation sont protégées des lignes impossibles. Les dossiers vérifiés, qui s'annulent à 40 % contre 26 %, peuvent recevoir un acompte.
+
+**Limites.** Les dossiers sont comptés par mois de séjour, car la date de réservation n'est pas connue. Les seuils des règles sont à valider avec les directeurs d'hôtel.
 ## 4. Synthèse : la nouvelle politique commerciale
 
 À compléter.
