@@ -2,7 +2,17 @@
 
 Projet de fin de module Datamining (B3, ECE Paris), sujet 9.
 
-**Équipe** : Kadidiatou Ibrahima Bagayoko, Aristote Izamo, Anaelle Kamga, Elvis Thym, Wenceslas Bouity
+**Équipe** : Kadidiatou Ibrahima Bagayoko (cheffe de projet), Aristote Izamo, Anaelle Tuebou Kamga, Elvis Thym, Wenceslas Bouity
+
+| Membre | Responsabilité | Livrables |
+| --- | --- | --- |
+| Kadidiatou Ibrahima Bagayoko | Socle commun, prédiction de l'annulation, surréservation, synthèse, coordination | `00_analyse_exploratoire.ipynb`, `Q5.ipynb`, `Q6.ipynb`, section 4 du README |
+| Aristote Izamo | Profil des réservations annulées | `Q1.ipynb` |
+| Anaelle Tuebou Kamga | Délai et annulation, réservations à bloquer | `Q2.ipynb`, `Q9.ipynb` |
+| Elvis Thym | Grille tarifaire et ses erreurs | `Q3.ipynb`, `Q4.ipynb` |
+| Wenceslas Bouity | Types de séjours et politique par type | `Q7.ipynb`, `Q8.ipynb` |
+
+Chaque membre a écrit, commité et présente son propre code.
 
 ## 1. Contexte
 
@@ -163,7 +173,33 @@ La règle des 60 jours est directement applicable dans le moteur de réservation
 **Limites.** Les dossiers sont comptés par mois de séjour, car la date de réservation n'est pas connue. Les seuils des règles sont à valider avec les directeurs d'hôtel.
 ## 4. Synthèse : la nouvelle politique commerciale
 
-À compléter.
+Les neuf questions aboutissent à une seule chaîne de décision, appliquée à chaque demande de réservation, dans cet ordre.
+
+| Étape | Règle | Questions | Outil livré |
+| --- | --- | --- | --- |
+| 1. Contrôler | Blocage automatique au-delà de 30 nuits ou pour un prix à 0 €, vérification sous 24 h des autres dossiers atypiques | Q9 | Règles métier et DBSCAN |
+| 2. Fixer le prix | Prix de la grille avec une tolérance de ±12 %, validation manuelle des 3 étoiles sur les six mois imprécis, juin en priorité | Q3, Q4 | `grille_tarifaire.csv` |
+| 3. Fixer les conditions | Acompte non remboursable de 30 % au-delà de 60 jours de délai, échéancier et reconfirmation pour les groupes, aucune contrainte nouvelle pour les séjours individuels | Q1, Q2, Q5, Q7, Q8 | `proba_annulation.csv`, `q7_types_sejours.csv` |
+| 4. Remplir l'hôtel | Surréservation plafonnée hôtel par hôtel : 317 chambres au total, soit 5,3 % de la capacité | Q6 | `regle_surreservation.csv` |
+
+**Un seuil confirmé par trois méthodes indépendantes.** Le seuil de 60 jours n'est pas un choix arbitraire. Les taux observés le font apparaître (Q2 : 40 % d'annulation au-delà contre 21 % en dessous). Le modèle prédictif le retrouve (Q5 : le risque atteint 30 % à 61 jours). Les types de séjours le confirment (Q8 : il couvre 100 % des réservations très anticipées, le type qui annule le plus). À l'inverse, le canal de vente n'a aucun lien avec l'annulation (Q1 : p = 0,60). La règle porte donc sur le délai, pas sur le canal.
+
+**Ce que la politique rapporte**
+
+| Mesure | Gain estimé | Source |
+| --- | --- | --- |
+| Acompte au-delà de 60 jours | 11 500 à 14 500 € par an, dans une fourchette de 5 700 à 22 900 € selon l'effet réel de l'acompte | Q2, Q5 et Q8 chiffrent la même mesure par trois méthodes : les montants ne s'additionnent pas |
+| Prix plancher de la grille | Au plus 2 900 € sur l'échantillon (0,9 % du chiffre d'affaires honoré) | Q3 |
+| Surréservation | 46 200 € de gain net par nuit où le groupe est complet | Q6 |
+| Contrôle ciblé | 2 à 3 dossiers par mois à examiner, et une validation manuelle des prix limitée à 19 % des réservations | Q4, Q9 |
+
+**Limites communes et prochaines étapes**
+
+1. Enregistrer la date de chaque annulation. C'est la donnée qui manque aux questions 2, 5 et 6 : selon la part d'annulations tardives, la surréservation possible varie de 5 % à 31 % de la capacité.
+2. Tester l'acompte sur deux mois (test A/B) avant de le généraliser. Son effet sur les annulations reste une hypothèse, d'où la fourchette de gain.
+3. Refaire les analyses sur un second exercice. Les résultats reposent sur une seule année de 794 réservations.
+
+**En une phrase** : Valmont remplace l'intuition par quatre règles simples (contrôler, tarifer, conditionner, surréserver), chacune justifiée par les données et applicable dès demain dans le moteur de réservation.
 
 ## 5. Structure du dépôt et reproduction
 
