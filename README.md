@@ -2,7 +2,17 @@
 
 Projet de fin de module Datamining (B3, ECE Paris), sujet 9.
 
-**Équipe** : Kadidiatou Ibrahima Bagayoko, Aristote Izamo, Anaelle Kamga, Elvis Thym, Wenceslas Bouity
+**Équipe** : Kadidiatou Ibrahima Bagayoko (cheffe de projet), Aristote Izamo, Anaelle Tuebou Kamga, Elvis Thym, Wenceslas Bouity
+
+| Membre | Responsabilité | Livrables |
+| --- | --- | --- |
+| Kadidiatou Ibrahima Bagayoko | Socle commun, prédiction de l'annulation, surréservation, synthèse, coordination | `00_analyse_exploratoire.ipynb`, `Q5.ipynb`, `Q6.ipynb`, section 4 du README |
+| Aristote Izamo | Profil des réservations annulées | `Q1.ipynb` |
+| Anaelle Tuebou Kamga | Délai et annulation, réservations à bloquer | `Q2.ipynb`, `Q9.ipynb` |
+| Elvis Thym | Grille tarifaire et ses erreurs | `Q3.ipynb`, `Q4.ipynb` |
+| Wenceslas Bouity | Types de séjours et politique par type | `Q7.ipynb`, `Q8.ipynb` |
+
+Chaque membre a écrit, commité et présente son propre code.
 
 ## 1. Contexte
 
