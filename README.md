@@ -2,7 +2,7 @@
 
 Projet de fin de module Datamining (B3, ECE Paris), sujet 9.
 
-**Équipe** : Kadidiatou Ibrahima Bagayoko, Aristote Izamo, Anaelle Tuebou Kamga, Elvis Thym, Wenceslas Bouity
+**Équipe** : Kadidiatou Ibrahima Bagayoko, Aristote Izamo, Anaelle Kamga, Elvis Thym, Wenceslas Bouity
 
 ## 1. Contexte
 
@@ -41,6 +41,19 @@ Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vé
 - **Décision** : abandonner le ciblage par canal de distribution et concentrer les conditions de sécurisation (acompte, confirmation ou politique d'annulation adaptée) sur les réservations anticipées au-delà de **47 jours** (et en priorité au-dessus de **120 jours**), en particulier sur les segments `loisir` et `groupe`.
 - **Gain** : réduction ciblée des annulations tardives sur les dossiers réellement à risque sans freiner la conversion des réservations à court délai ni pénaliser les canaux fiables.
 ### Q2. Réserver tôt, est-ce un client sûr ?
+**Compréhension.** Un « client sûr » est un client qui n'annule pas. On mesure le lien entre le délai de réservation et l'annulation, à segment égal : les clients affaires réservent tard et annulent peu, ce qui pourrait fausser la lecture. On travaille sur 794 réservations (les 6 erreurs de saisie du socle sont exclues).
+
+**Méthode.** Taux d'annulation par quintile de délai et test du khi-deux. Test de Mann-Whitney, parce que le délai n'est pas normal. Régression logistique du délai seul, puis avec le segment, puis avec toutes les variables connues à la réservation : c'est le contrôle à segment égal.
+
+**Vérifications.** Le plus petit effectif attendu du khi-deux est de 39,9, donc la condition est respectée. L'odds ratio du délai est stable dans les trois modèles (1,50, puis 1,42, puis 1,43), avec un intervalle de confiance de 1,24 à 1,65 dans le modèle complet. L'effet se voit aussi dans le seul segment loisir (8 %, puis 43 %).
+
+**Résultat.** C'est l'inverse de l'intuition : 15 % d'annulation à 8 jours ou moins, 43 % au-delà de 73 jours (khi-deux p = 1e-8, Mann-Whitney p = 1e-10). Chaque mois de délai en plus multiplie les chances d'annuler par 1,4. Une fois le délai connu, le segment n'est plus significatif.
+
+**Décision.** Acompte non remboursable de 30 % par défaut au-delà de 60 jours, et tarif flexible en dessous. Le délai devient une variable du modèle d'annulation (Q5) et de la surréservation (Q6).
+
+**Gain.** Au-delà de 60 jours, 40 % des réservations sont annulées contre 21 % en dessous, soit environ 4 000 € de chiffre d'affaires perdu par mois sur l'échantillon. L'acompte en conserverait environ 1 200 € par mois, soit près de 14 500 € par an, sous une hypothèse prudente.
+
+**Limites.** La date d'annulation est inconnue, alors que c'est l'annulation tardive qui coûte. Le seuil et le taux de l'acompte sont à valider avec le revenue manager.
 ### Q3. Un prix de nuitée défendable
 ### Q4. Les périodes où la grille se trompe
 ### Q5. Prédire l'annulation à la réservation
