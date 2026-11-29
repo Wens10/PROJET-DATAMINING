@@ -28,16 +28,18 @@ Les deux fichiers fournis ont été audités dans `notebooks/00_analyse_explorat
 
 Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vérifications effectuées, résultat chiffré, décision et gain.
 
-### Q1. Ce qui distingue une réservation annulée d'une réservation honorée
+### Q1 : Ce qui distingue une réservation annulée d'une réservation honorée
 
-- **Compréhension** : identifier les facteurs associés aux annulations pour départager les pistes évoquées par le revenue manager (canaux/plateformes) et les directeurs d'hôtel (clientèle loisir).
-- **Méthode retenue** : filtrage des 6 lignes aberrantes (`flag_anomalie == 0`, soit 794 réservations conservées), calcul des taux d'annulation par variable, tests du khi-deux et V de Cramér sur les variables qualitatives, test de Mann-Whitney sur les variables numériques, tableau croisé `canal × segment_declare` et arbre de décision (`max_depth=3`) pour lire les règles principales.
-- **Pourquoi celle-là** : les taux descriptifs et le croisement `canal × segment_declare` montrent où se concentre le risque, les tests valident si les écarts sont statistiquement marqués et leur ampleur réelle, et l'arbre de décision de profondeur limitée offre une lecture directe des seuils et facteurs sans basculer dans la modélisation prédictive (réservée à la Q5).
-- **Vérifications effectuées** : contrôle du périmètre après exclusion des 6 anomalies (`prix_nul` et `sejour_365_nuits`), vérification des effectifs par case du croisement `canal × segment_declare` et contrôle de la profondeur de l'arbre (`max_depth=3`) pour éviter le surapprentissage.
-- **Résultat chiffré** : taux d'annulation global de `[X,X %]` ; associations qualitatives les plus nettes sur `[variable]` ($\chi^2 = [...]$, $p = [...]$, $V = [...]$, ex. `canal` et `segment_declare`) ; écart numérique sur `[variable]` (Mann-Whitney $U = [...]$, $p = [...]$, médianes `[...]` vs `[...]`) ; pic dans le tableau `canal × segment_declare` sur `[canal] × [segment]` à `[Y,Y %]` contre `[Z,Z %]` sur `[canal] × [segment]`.
-- **Décision** : appliquer des mesures ciblées (conditions d'acompte ou de modification, confirmation en amont) sur les combinaisons `canal × segment` et profils mis en avant par l'arbre de décision, plutôt qu'une règle unique sur tout le portefeuille.
-- **Gain** : réduction ciblée des annulations sur les segments/canaux les plus exposés tout en préservant la fluidité de réservation sur les profils stables.
-- **Limites** : analyse explicative sur données historiques (pas de prédiction à la réservation comme en Q5) et sensibilité possible aux effectifs réduits sur certaines cases croisées.
+- **Compréhension** : identifier les facteurs qui séparent une réservation annulée d'une réservation honorée afin d'arbitrer entre l'hypothèse du revenue manager (effet des canaux/plateformes) et celle des directeurs d'hôtel (effet de la clientèle loisir).
+- **Méthode retenue** : filtrage des 6 anomalies (`flag_anomalie == 0`, soit 794 réservations analysées), calcul des taux d'annulation par variable, tests du khi-deux et V de Cramér sur les variables qualitatives, test de Mann-Whitney sur les variables quantitatives, tableau croisé `canal × segment_declare` et arbre de décision (`max_depth=3`) pour lire les seuils discriminants.
+- **Pourquoi celle-là** : les tests d'association et de rang valident statistiquement l'effet réel de chaque variable sans hypothèse de normalité, tandis qu'un arbre de décision peu profond extrait des règles lisibles (facteurs et seuils) sans basculer dans la prédiction pure (traitée en Q5).
+- **Vérifications effectuées** : contrôle du périmètre après exclusion des 6 lignes aberrantes (`prix_nul` et `sejour_365_nuits`), vérification des effectifs croisés `canal × segment_declare` et limitation de la profondeur de l'arbre (`max_depth=3`).
+- **Résultat chiffré** :
+  - **Canal** : aucune association significative avec l'annulation (khi-deux $p = 0,60$, $V = 0,05$) ; le revenue manager a tort.
+  - **Segment déclaré** : association significative mais modérée ($V = 0,18$), portée par les segments `loisir` et `groupe` (jusqu'à 36,9 % d'annulation sur `OTA × loisir` contre 6,5 % sur `agence × affaires`) ; les directeurs d'hôtel ont donc en partie raison.
+  - **Délai de réservation (`delai_reservation_j`)** : facteur principal identifié par Mann-Whitney (médiane de 52 jours pour les réservations annulées contre 22 jours pour les réservations honorées) et confirmé en tête de l'arbre de décision avec une première coupure sur le délai à **47 jours** et **120 jours**.
+- **Décision** : abandonner le ciblage par canal de distribution et concentrer les conditions de sécurisation (acompte, confirmation ou politique d'annulation adaptée) sur les réservations anticipées au-delà de **47 jours** (et en priorité au-dessus de **120 jours**), en particulier sur les segments `loisir` et `groupe`.
+- **Gain** : réduction ciblée des annulations tardives sur les dossiers réellement à risque sans freiner la conversion des réservations à court délai ni pénaliser les canaux fiables.
 ### Q2. Réserver tôt, est-ce un client sûr ?
 ### Q3. Un prix de nuitée défendable
 ### Q4. Les périodes où la grille se trompe
