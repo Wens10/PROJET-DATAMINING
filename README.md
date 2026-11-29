@@ -36,11 +36,11 @@ Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vé
 ### Q6. La règle de surréservation par hôtel
 ### Q7. Les vrais types de séjours
 
-*Wenceslas Bouity — `notebooks/Q7.ipynb`, branche `q7-types-sejours`*
+*Wenceslas Bouity, `notebooks/Q7.ipynb`, branche `q7-types-sejours`*
 
 **Compréhension.** Les trois segments déclarés à la réservation (affaires, loisir, groupe) décrivent-ils vraiment la façon dont les clients réservent, et combien de types faut-il distinguer pour piloter une politique commerciale ?
 
-**Méthode.** Classification non supervisée sur les trois variables continues qui décrivent le séjour au moment où il est réservé : nombre de nuits, nombre de personnes, délai de réservation, centrées et réduites pour peser le même poids. Trois exclusions, chacune motivée : le segment déclaré, parce que c'est l'étiquette mise en doute ; l'annulation, parce que c'est un résultat, gardé pour la validation ; le prix de la nuit, parce que 89 % de sa variance vient de la catégorie de l'hôtel (eta² = 0,887) — il décrit l'hôtel, pas le séjour. K-means est comparé à une classification hiérarchique de Ward ; il est retenu pour sa meilleure silhouette (0,437 contre 0,338) et des classes plus équilibrées.
+**Méthode.** Classification non supervisée sur les trois variables continues qui décrivent le séjour au moment où il est réservé : nombre de nuits, nombre de personnes, délai de réservation, centrées et réduites pour peser le même poids. Trois exclusions, chacune motivée : le segment déclaré, parce que c'est l'étiquette mise en doute ; l'annulation, parce que c'est un résultat, gardé pour la validation ; le prix de la nuit, parce que 89 % de sa variance vient de la catégorie de l'hôtel (eta² = 0,887) : il décrit l'hôtel, pas le séjour. Le nombre de groupes est fixé par la convergence de quatre critères chiffrés, pas par un seul graphique.
 
 **Choix de k.** Quatre critères construits différemment désignent tous k = 4 : coude de l'inertie (baisse de 300 en passant à 4 groupes, 112 seulement pour le cinquième), silhouette maximale (0,437), Calinski-Harabasz maximal (551), Davies-Bouldin minimal (0,881). Aucun ne désigne 3.
 
@@ -61,17 +61,17 @@ Le quatrième type n'existe pas dans la typologie actuelle : il est dilué dans 
 
 **Gain.** La segmentation ne rapporte rien par elle-même, elle rend une décision possible : les quatre types étalent le risque d'annulation sur 25 points (18,7 % à 43,7 %) contre 17 points pour les trois segments déclarés, soit 47 % de pouvoir de séparation en plus sur la variable qui décide du revenu perdu. Le chiffrage est en Q8.
 
-**Limites et axes d'amélioration.** La frontière entre court et long séjour individuel est une convention de découpage, que Ward place ailleurs ; elle ne touche pas les deux types à forte annulation. Un historique client plus riche permettrait de distinguer, parmi les réservations très anticipées, celles qui annulent de celles qui tiennent. Un modèle de mélange gaussien donnerait une probabilité d'appartenance, utile pour les cas frontières.
+**Limites et axes d'amélioration.** La frontière entre court et long séjour individuel est une convention de découpage : elle tombe entre 3 et 4 nuits, là où la durée des séjours forme un continuum sans creux. Elle ne touche pas les deux types à forte annulation, qui sont nettement séparés. Un historique client plus riche permettrait de distinguer, parmi les réservations très anticipées, celles qui annulent de celles qui tiennent. Un modèle de mélange gaussien donnerait une probabilité d'appartenance, utile pour les cas frontières.
 
-**Fichier produit.** `data/clean/q7_types_sejours.csv` — le type de chacune des 794 réservations analysées, pour que la Q8 et la synthèse repartent de la même affectation sans relancer K-means.
+**Fichier produit.** `data/clean/q7_types_sejours.csv` : le type de chacune des 794 réservations analysées, pour que la Q8 et la synthèse repartent de la même affectation sans relancer K-means.
 
 ### Q8. Une politique par type de séjour
 
-*Wenceslas Bouity — `notebooks/Q8.ipynb`, branche `q8-politiques`*
+*Wenceslas Bouity, `notebooks/Q8.ipynb`, branche `q8-politiques`*
 
 **Compréhension.** Pour chacun des quatre types identifiés en Q7 : ce qu'il rapporte, ce qu'il coûte en annulations, quand il remplit l'hôtel, et la condition de vente à lui appliquer. Plus la question posée par la direction : qui remplit les nuits de semaine ?
 
-**Méthode.** Profil chiffré de chaque type sur les variables laissées hors de la classification en Q7 — prix, annulation, services, semaine. C'est précisément parce qu'elles n'ont pas servi à construire les types qu'elles peuvent les décrire sans circularité. Le revenu potentiel (prix de la nuit × nombre de nuits) est décomposé en revenu réalisé et revenu annulé, pour hiérarchiser les types par leur coût réel en euros et non par leur taux. Chaque écart est testé avant d'être interprété : intervalles de Wilson sur les taux d'annulation, khi-deux sur la semaine et les services, correction de Bonferroni sur les comparaisons deux à deux.
+**Méthode.** Profil chiffré de chaque type sur les variables laissées hors de la classification en Q7 : prix, annulation, services, semaine. C'est précisément parce qu'elles n'ont pas servi à construire les types qu'elles peuvent les décrire sans circularité. Le revenu potentiel (prix de la nuit × nombre de nuits) est décomposé en revenu réalisé et revenu annulé, pour hiérarchiser les types par leur coût réel en euros et non par leur taux. Chaque écart est testé avant d'être interprété : intervalles de Wilson sur les taux d'annulation, khi-deux sur la semaine et les services, correction de Bonferroni sur les comparaisons deux à deux.
 
 **Vérifications.** Jointure contrôlée (794 lignes des deux côtés). Les intervalles de confiance du type le plus sûr et du plus risqué ne se recouvrent pas ; ceux des deux types individuels se recouvrent, et aucune différence de risque n'en est tirée. Le lien entre type et semaine n'est pas significatif (p = 0,094) : c'est écrit comme tel. Le seuil opérationnel de 60 jours est validé sur le fichier. Le gain est assorti d'un seuil de rentabilité calculé.
 
@@ -99,7 +99,7 @@ La règle des 60 jours est directement applicable dans le moteur de réservation
 
 **Gain.** Scénario central (la mesure comble la moitié de l'écart avec le long séjour individuel) : **20 réservations sauvées et 11 470 € de revenu chambre récupérés par an** sur le périmètre analysé, soit 10 % du revenu actuellement annulé, ou 14 400 € par tranche de 1 000 réservations. Fourchette de 5 700 € à 22 900 € selon l'efficacité réelle de l'acompte. **Seuil de rentabilité** : la mesure reste gagnante tant qu'elle ne décourage pas plus de 16 % des réservations très anticipées.
 
-**Limites et axes d'amélioration.** Le gain repose sur une hypothèse comportementale — qu'un acompte réduit les annulations — qu'aucune donnée du fichier ne permet de tester ; d'où la fourchette et le seuil de rentabilité, et un test A/B sur deux mois pour trancher. Les probabilités individuelles de la Q5 permettraient de remplacer le seuil unique de 60 jours par un seuil calibré par hôtel. Le chiffrage ne couvre que le revenu chambre, faute de données sur le prix des services et le coût d'un délogement : il sous-estime donc le gain réel.
+**Limites et axes d'amélioration.** Le gain repose sur une hypothèse comportementale : un acompte réduit les annulations. Aucune donnée du fichier ne permet de la tester, d'où la fourchette et le seuil de rentabilité, et un test A/B sur deux mois pour trancher. Les probabilités individuelles de la Q5 permettraient de remplacer le seuil unique de 60 jours par un seuil calibré par hôtel. Le chiffrage ne couvre que le revenu chambre, faute de données sur le prix des services et le coût d'un délogement : il sous-estime donc le gain réel.
 
 ### Q9. Les réservations à bloquer
 
@@ -112,6 +112,6 @@ La règle des 60 jours est directement applicable dans le moteur de réservation
 - `data/raw/` : fichiers d'origine, jamais modifiés
 - `data/clean/` : fichier nettoyé commun
 - `notebooks/` : un notebook par bloc de questions
-- `slides/` : support de soutenance en PDF
+- `slides/` : support de soutenance. `Q7_Q8_soutenance.pptx` couvre les questions 7 et 8, six slides avec notes de présentation
 
 Installation : `pip install -r requirements.txt`
