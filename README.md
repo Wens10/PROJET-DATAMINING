@@ -2,7 +2,7 @@
 
 Projet de fin de module Datamining (B3, ECE Paris), sujet 9.
 
-**Équipe** : Kadidiatou Ibrahima Bagayoko, Aristote Izamo, Anaelle Tuebou Kamga, Elvis Thym, Wenceslas Bouity
+**Équipe** : Kadidiatou Ibrahima Bagayoko, Aristote Izamo, Anaelle Kamga, Elvis Thym, Wenceslas Bouity
 
 ## 1. Contexte
 
