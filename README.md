@@ -96,9 +96,9 @@ Détail : `notebooks/Q6.ipynb`.
 
 **Compréhension.** Les trois segments déclarés à la réservation (affaires, loisir, groupe) décrivent-ils vraiment la façon dont les clients réservent, et combien de types faut-il distinguer pour piloter une politique commerciale ?
 
-**Méthode.** Classification non supervisée sur les trois variables continues qui décrivent le séjour au moment où il est réservé : nombre de nuits, nombre de personnes, délai de réservation, centrées et réduites pour peser le même poids. Trois exclusions, chacune motivée : le segment déclaré, parce que c'est l'étiquette mise en doute ; l'annulation, parce que c'est un résultat, gardé pour la validation ; le prix de la nuit, parce que 89 % de sa variance vient de la catégorie de l'hôtel (eta² = 0,887) : il décrit l'hôtel, pas le séjour. Le nombre de groupes est fixé par la convergence de quatre critères chiffrés, pas par un seul graphique.
+**Méthode.** Classification non supervisée sur les trois variables continues qui décrivent le séjour au moment où il est réservé : nombre de nuits, nombre de personnes, délai de réservation, centrées et réduites pour peser le même poids. Trois exclusions, chacune motivée : le segment déclaré, parce que c'est l'étiquette mise en doute ; l'annulation, parce que c'est un résultat, gardé pour la validation ; le prix de la nuit, parce que 89 % de sa variance vient de la catégorie de l'hôtel (eta² = 0,887) : il décrit l'hôtel, pas le séjour. Le nombre de groupes est fixé par la convergence de deux critères chiffrés puis confirmé par une épreuve de stabilité, pas choisi à l'œil sur un seul graphique.
 
-**Choix de k.** Quatre critères construits différemment désignent tous k = 4 : coude de l'inertie (baisse de 300 en passant à 4 groupes, 112 seulement pour le cinquième), silhouette maximale (0,437), Calinski-Harabasz maximal (551), Davies-Bouldin minimal (0,881). Aucun ne désigne 3.
+**Choix de k.** Deux critères qui ne mesurent pas la même chose désignent le même k = 4 : le coude de l'inertie, qui juge la compacité des groupes (baisse de 300 en passant à 4 groupes, 112 seulement pour le cinquième), et la silhouette, qui juge leur séparation (maximale à 0,437, contre 0,418 à k = 3). Ni l'un ni l'autre ne désigne 3. À k = 4, le plus petit type compte encore 126 réservations, assez pour porter une condition commerciale. La stabilité tranche ensuite.
 
 **Vérifications.** Stabilité : sur 50 sous-échantillons de 80 %, la partition est reconstruite à ARI 0,972, et c'est le seul k dont le pire tirage reste au-dessus de 0,93. Les trois variables séparent toutes les groupes (Kruskal-Wallis, p < 10⁻⁸⁰) et aucune silhouette de groupe n'est sous 0,27. Les variables écartées ne cachaient pas de typologie : prix p = 0,30, week-end p = 0,09, petit-déjeuner p = 0,19, canal p = 0,30.
 
@@ -129,7 +129,7 @@ Le quatrième type n'existe pas dans la typologie actuelle : il est dilué dans 
 
 **Méthode.** Profil chiffré de chaque type sur les variables laissées hors de la classification en Q7 : prix, annulation, services, semaine. C'est précisément parce qu'elles n'ont pas servi à construire les types qu'elles peuvent les décrire sans circularité. Le revenu potentiel (prix de la nuit × nombre de nuits) est décomposé en revenu réalisé et revenu annulé, pour hiérarchiser les types par leur coût réel en euros et non par leur taux. Chaque écart est testé avant d'être interprété : intervalles de Wilson sur les taux d'annulation, khi-deux sur la semaine et les services, correction de Bonferroni sur les comparaisons deux à deux.
 
-**Vérifications.** Jointure contrôlée (794 lignes des deux côtés). Les intervalles de confiance du type le plus sûr et du plus risqué ne se recouvrent pas ; ceux des deux types individuels se recouvrent, et aucune différence de risque n'en est tirée. Le lien entre type et semaine n'est pas significatif (p = 0,094) : c'est écrit comme tel. Le seuil opérationnel de 60 jours est validé sur le fichier. Le gain est assorti d'un seuil de rentabilité calculé.
+**Vérifications.** Jointure contrôlée (794 lignes des deux côtés). Les intervalles de confiance du type le plus sûr et du plus risqué ne se recouvrent pas ; ceux des deux types individuels se recouvrent, et aucune différence de risque n'en est tirée. Le lien entre type et semaine n'est pas significatif (p = 0,094) : c'est écrit comme tel. Le seuil opérationnel est validé sur le fichier : au-delà de 60 jours, 217 réservations visées, 39,6 % d'annulation contre 21,0 % à 60 jours ou moins. Le gain est assorti d'un seuil de rentabilité calculé.
 
 **Résultat.**
 
@@ -146,12 +146,12 @@ Le quatrième type n'existe pas dans la typologie actuelle : il est dilué dans 
 
 | Type | Condition proposée |
 | --- | --- |
-| Court séjour de dernière minute | Rien ne change : annulation gratuite jusqu'à la veille, mise en avant comme argument de vente |
-| Long séjour individuel | Tarif dégressif à partir de la 4ᵉ nuit, petit-déjeuner inclus au-delà de 3 nuits. Aucun durcissement |
+| Court séjour de dernière minute | Rien ne change pour les séjours réservés 60 jours ou moins à l'avance : annulation gratuite jusqu'à la veille, mise en avant comme argument de vente |
+| Long séjour individuel | Tarif dégressif à partir de la 4ᵉ nuit, petit-déjeuner inclus au-delà de 3 nuits. Aucun durcissement en deçà de 60 jours de délai |
 | Groupe et séminaire | Acompte de 30 % à la réservation, solde et reconfirmation à J-30 |
 | Réservation très anticipée | Acompte non remboursable de 30 % **au-delà de 60 jours de délai**, ou tarif flexible plus cher au choix du client |
 
-La règle des 60 jours est directement applicable dans le moteur de réservation : elle couvre 100 % du type, vise 221 réservations qui annulent à 40,3 % contre 20,6 % en deçà, et concentre 43 % du revenu annulé. Pour la semaine, le levier est le volume individuel, pas un changement de mix de clientèle.
+La règle des 60 jours est directement applicable dans le moteur de réservation. Prise au sens strict, **au-delà de 60 jours** comme en Q2, en Q5 et dans la synthèse, elle couvre 125 des 126 réservations très anticipées, soit 99 % du type, et vise 217 réservations qui annulent à **39,6 % contre 21,0 % à 60 jours ou moins**, en concentrant 42 % du revenu annulé. Elle attrape au passage 58 groupes et 34 séjours individuels réservés très tôt, 24 longs et 10 courts : ceux-là paient l'acompte comme les autres. Pour la semaine, le levier est le volume individuel, pas un changement de mix de clientèle.
 
 **Gain.** Scénario central (la mesure comble la moitié de l'écart avec le long séjour individuel) : **20 réservations sauvées et 11 470 € de revenu chambre récupérés par an** sur le périmètre analysé, soit 10 % du revenu actuellement annulé, ou 14 400 € par tranche de 1 000 réservations. Fourchette de 5 700 € à 22 900 € selon l'efficacité réelle de l'acompte. **Seuil de rentabilité** : la mesure reste gagnante tant qu'elle ne décourage pas plus de 16 % des réservations très anticipées.
 
@@ -206,6 +206,6 @@ Les neuf questions aboutissent à une seule chaîne de décision, appliquée à 
 - `data/raw/` : fichiers d'origine, jamais modifiés
 - `data/clean/` : fichier nettoyé commun
 - `notebooks/` : un notebook par bloc de questions
-- `slides/` : support de soutenance. `Q7_Q8_soutenance.pptx` couvre les questions 7 et 8, six slides avec notes de présentation
+- `slides/` : support de soutenance. `Valmont_soutenance.pptx` est le deck unifié du groupe, des questions 1 à 9 et la synthèse, avec son export `Valmont_soutenance.pdf` et les figures sous `slides/figures/`
 
 Installation : `pip install -r requirements.txt`
