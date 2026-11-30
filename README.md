@@ -38,22 +38,37 @@ Les deux fichiers fournis ont été audités dans `notebooks/00_analyse_explorat
 
 Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vérifications effectuées, résultat chiffré, décision et gain.
 
-### Q1 : Ce qui distingue une réservation annulée d'une réservation honorée
+### Q1. Ce qui distingue une réservation annulée d'une réservation honorée
 
-- **Compréhension** : identifier les facteurs qui séparent une réservation annulée d'une réservation honorée afin d'arbitrer entre l'hypothèse du revenue manager (effet des canaux/plateformes) et celle des directeurs d'hôtel (effet de la clientèle loisir).
-- **Méthode retenue** : filtrage des 6 anomalies (`flag_anomalie == 0`, soit 794 réservations analysées), calcul des taux d'annulation par variable, tests du khi-deux et V de Cramér sur les variables qualitatives, test de Mann-Whitney sur les variables quantitatives, tableau croisé `canal × segment_declare` et arbre de décision (`max_depth=3`) pour lire les seuils discriminants.
-- **Pourquoi celle-là** : les tests d'association et de rang valident statistiquement l'effet réel de chaque variable sans hypothèse de normalité, tandis qu'un arbre de décision peu profond extrait des règles lisibles (facteurs et seuils) sans basculer dans la prédiction pure (traitée en Q5).
-- **Vérifications effectuées** : contrôle du périmètre après exclusion des 6 lignes aberrantes (`prix_nul` et `sejour_365_nuits`), vérification des effectifs croisés `canal × segment_declare` et limitation de la profondeur de l'arbre (`max_depth=3`).
-- **Résultat chiffré** :
-  - **Canal** : aucune association significative avec l'annulation (khi-deux $p = 0,60$, $V = 0,05$) ; le revenue manager a tort.
-  - **Segment déclaré** : association significative mais modérée ($V = 0,18$), portée par les segments `loisir` et `groupe` (jusqu'à 36,9 % d'annulation sur `OTA × loisir` contre 6,5 % sur `agence × affaires`) ; les directeurs d'hôtel ont donc en partie raison.
-  - **Délai de réservation (`delai_reservation_j`)** : facteur principal identifié par Mann-Whitney (médiane de 52 jours pour les réservations annulées contre 22 jours pour les réservations honorées) et confirmé en tête de l'arbre de décision avec une première coupure sur le délai à **47 jours** et **120 jours**.
-- **Décision** : abandonner le ciblage par canal de distribution et concentrer les conditions de sécurisation (acompte, confirmation ou politique d'annulation adaptée) sur les réservations anticipées au-delà de **47 jours** (et en priorité au-dessus de **120 jours**), en particulier sur les segments `loisir` et `groupe`.
-- **Gain** : réduction ciblée des annulations tardives sur les dossiers réellement à risque sans freiner la conversion des réservations à court délai ni pénaliser les canaux fiables.
+*Aristote Izamo, `notebooks/Q1.ipynb`*
+
+**Compréhension.** Identifier les facteurs qui séparent une réservation annulée d'une réservation honorée, pour arbitrer entre l'hypothèse du revenue manager (ce sont les canaux de distribution) et celle des directeurs d'hôtel (c'est la clientèle loisir).
+
+**Méthode.** Sur les 794 réservations retenues, les 6 anomalies du socle étant exclues : taux d'annulation par variable, khi-deux et V de Cramér sur les variables qualitatives, Mann-Whitney sur les quantitatives, tableau croisé canal × segment déclaré, puis arbre de décision de profondeur 3 pour lire les seuils.
+
+**Pourquoi celle-là.** Les tests d'association et de rang mesurent l'effet réel de chaque variable sans supposer la normalité. Un arbre peu profond donne ensuite des règles lisibles, des facteurs et des seuils, sans basculer dans la prédiction, qui est le sujet de la Q5.
+
+**Vérifications.** Périmètre contrôlé après exclusion des 6 lignes aberrantes (prix nul et séjour de 365 nuits). Effectifs des croisements canal × segment vérifiés. Profondeur de l'arbre limitée à 3 pour éviter le surapprentissage.
+
+**Résultat.** Le **canal n'a aucune association significative** avec l'annulation (khi-deux p = 0,60, V = 0,05) : le revenue manager a tort. Le **segment déclaré** est significatif mais modéré (V = 0,18), porté par le loisir et le groupe, jusqu'à 36,9 % d'annulation sur OTA × loisir contre 6,5 % sur agence × affaires : les directeurs d'hôtel ont en partie raison. Le facteur principal est le **délai de réservation**, avec une médiane de 52 jours pour les réservations annulées contre 22 jours pour les honorées (Mann-Whitney) ; c'est lui que l'arbre place en première coupure, à 47 jours puis 120 jours.
+
+**Décision.** Abandonner le ciblage par canal. Concentrer les conditions de sécurisation, acompte, reconfirmation ou politique d'annulation adaptée, sur les réservations au-delà de 47 jours, en priorité au-delà de 120 jours, et en particulier sur les segments loisir et groupe.
+
+**Gain.** Les annulations sont traitées là où elles se produisent, sans freiner la conversion des réservations à court délai ni pénaliser des canaux qui n'y sont pour rien. Le chiffrage en euros de ce levier est porté par les Q2 et Q5, qui travaillent sur la même variable.
+
+**Limites.** Les seuils de 47 et 120 jours sont lus sur un arbre ajusté à une seule année : ils sont indicatifs, et c'est la Q5 qui fixe la valeur retenue par le groupe, 60 jours, à partir d'un modèle calibré. Le fichier ne contenant pas la date d'annulation, rien ne distingue ici une annulation précoce, peu coûteuse, d'une annulation tardive.
+
+Détail : `notebooks/Q1.ipynb`.
+
 ### Q2. Réserver tôt, est-ce un client sûr ?
+
+*Anaelle Tuebou Kamga, `notebooks/Q2.ipynb`*
+
 **Compréhension.** Un « client sûr » est un client qui n'annule pas. On mesure le lien entre le délai de réservation et l'annulation, à segment égal : les clients affaires réservent tard et annulent peu, ce qui pourrait fausser la lecture. On travaille sur 794 réservations (les 6 erreurs de saisie du socle sont exclues).
 
 **Méthode.** Taux d'annulation par quintile de délai et test du khi-deux. Test de Mann-Whitney, parce que le délai n'est pas normal. Régression logistique du délai seul, puis avec le segment, puis avec toutes les variables connues à la réservation : c'est le contrôle à segment égal.
+
+**Pourquoi celle-là.** Mann-Whitney ne suppose pas la normalité, que le délai ne respecte pas. Et les trois régressions emboîtées sont exactement ce qui permet de répondre « à segment égal » : si l'effet du délai ne tenait que dans le modèle simple, ce serait un artefact du segment déclaré.
 
 **Vérifications.** Le plus petit effectif attendu du khi-deux est de 39,9, donc la condition est respectée. L'odds ratio du délai est stable dans les trois modèles (1,50, puis 1,42, puis 1,43), avec un intervalle de confiance de 1,24 à 1,65 dans le modèle complet. L'effet se voit aussi dans le seul segment loisir (8 %, puis 43 %).
 
@@ -64,61 +79,104 @@ Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vé
 **Gain.** Au-delà de 60 jours, 40 % des réservations sont annulées contre 21 % en dessous, soit environ 4 000 € de chiffre d'affaires perdu par mois sur l'échantillon. L'acompte en conserverait environ 1 200 € par mois, soit près de 14 500 € par an, sous une hypothèse prudente.
 
 **Limites.** La date d'annulation est inconnue, alors que c'est l'annulation tardive qui coûte. Le seuil et le taux de l'acompte sont à valider avec le revenue manager.
+
 ### Q3. Un prix de nuitée défendable
 
-**Méthode.** Régression linéaire sur le logarithme du prix de la nuit, avec la catégorie, la ville, le mois (en catégorie) et le week-end : le logarithme rend additifs des effets multiplicatifs, et chaque coefficient se lit directement en pourcentage. Elle est comparée à une forêt aléatoire en validation croisée à 5 plis (`random_state=42`), avec des erreurs calculées en euros. Le segment, le canal et le nombre de personnes sont écartés : ils gagnent au plus 2 € d'erreur et ne sont pas connus au moment de fixer un prix.
+*Elvis Thym, `notebooks/Q3.ipynb`*
 
-**Résultat.** La régression explique 91 % des écarts de prix (R² = 0,914) et se trompe de 19,09 € par nuit en moyenne, soit 12,0 %, contre 21,19 € pour la forêt, qui sur-apprend. Le prix tient en trois leviers : 4 étoiles +54 % et 5 étoiles +223 % par rapport à un 3 étoiles, haute saison (juin, juillet, août, décembre) +23 à +24 %, week-end +14 %. La ville n'a aucun effet une fois la catégorie prise en compte (p = 0,54). Aucun des 32 hôtels n'est systématiquement sur- ou sous-estimé, et la hiérarchie des étoiles est respectée dans les 216 combinaisons ville × mois × nuit.
+**Compréhension.** La direction veut un tarif de nuitée que le revenue manager puisse appliquer et justifier dès qu'une demande arrive, sans rien savoir du client, et cohérent avec l'hôtel et la période.
 
-**Décision.** Valmont affiche le prix de la grille pour chaque demande, avec une tolérance de ±12 %. Tout prix accordé en dessous est justifié par écrit. Juillet passe en tarif de haute saison au même titre que juin, août et décembre.
+**Méthode.** Régression linéaire sur le logarithme du prix, avec la catégorie, la ville, le mois en variable catégorielle et le week-end. Le logarithme rend additifs des effets qui sont multiplicatifs, et donne des coefficients qui se lisent directement en pourcentage. Le modèle est comparé à une forêt aléatoire en validation croisée à 5 plis, erreurs calculées en euros. Le segment, le canal et le nombre de personnes sont écartés : leur apport est au plus de 2 €, et ils ne sont pas connus au moment de fixer un prix.
 
-**Gain.** 16 % des réservations honorées ont été vendues sous le plancher de la grille. Les y ramener rapporterait au plus 2 900 € sur l'échantillon (0,9 % du chiffre d'affaires honoré), en supposant que ces clients auraient réservé quand même. Le gain principal est la cohérence : un prix reproductible et défendable, base de la Q4 et des conditions par type de séjour.
+**Pourquoi celle-là.** La forêt aléatoire est à la fois moins précise, 21,19 € d'erreur contre 19,09 €, et sujette au surapprentissage. Le modèle linéaire sur le log est ici plus juste et, surtout, défendable devant un client : chaque effet s'énonce en une phrase.
 
-Détail : `notebooks/Q3.ipynb`. Grille exportée : `data/clean/grille_tarifaire.csv` (32 hôtels × 12 mois × semaine ou week-end, soit 768 prix).
+**Vérifications.** Erreurs mesurées hors échantillon uniquement. Résidus sans structure en fonction du prix prédit. Aucun des 32 hôtels ne présente de biais significatif. La hiérarchie des catégories est respectée dans 216 combinaisons sur 216. Les médianes de la grille sont cohérentes avec les médianes observées.
+
+**Résultat.** Une grille de **768 prix**, soit 32 hôtels × 12 mois × 2 types de nuit, avec une **erreur moyenne de 19,09 € par nuit, soit 12,0 %**. Le prix tient en trois leviers : la catégorie (4 étoiles +54 %, 5 étoiles +223 %), la saison (juin, juillet, août et décembre, +23 à +24 %) et le week-end (+14 %). À catégorie égale, **la ville n'a aucun effet**.
+
+**Décision.** Valmont affiche le prix de la grille pour chaque demande, avec une tolérance de ±12 %. Tout prix accordé en dessous est justifié par écrit. Juillet passe en tarif de haute saison, au même titre que juin, août et décembre.
+
+**Gain.** 16 % des réservations honorées ont été vendues sous le plancher de la grille. Les ramener au plancher vaut au plus **2 900 € sur l'échantillon**, soit 0,9 % du chiffre d'affaires honoré. Le gain principal n'est pas ce montant : c'est de disposer d'un prix reproductible et défendable, qui sert de base à la Q4 et aux conditions par type de séjour de la Q8.
+
+**Limites.** La précision tombe à environ ±20 % en 3 étoiles : il faudrait des caractéristiques propres à chaque hôtel, ou une correction par hôtel. Le modèle prédit le prix médian d'un profil, puisqu'on repasse du logarithme par l'exponentielle : il est donc légèrement sous la moyenne, et une correction de retransformation, le smearing de Duan, est possible. Enfin la grille reproduit les prix pratiqués, pas le prix optimal : sans données sur la demande refusée, l'élasticité au prix reste hors de portée.
+
+Détail : `notebooks/Q3.ipynb`. Grille livrée : `data/clean/grille_tarifaire.csv`.
 
 ### Q4. Les périodes où la grille se trompe
 
-**Méthode.** Prédictions hors échantillon (`cross_val_predict`, mêmes 5 plis qu'en Q3) : chaque réservation est jugée par un modèle qui ne l'a pas vue. Pour chaque mois, saison et catégorie : erreur moyenne en euros et en pourcentage, et biais (prix réel moins prix prédit) avec un intervalle de confiance à 95 %, pour séparer une vraie dérive d'un écart dû au hasard. Seuil écrit avant de classer : un mois est fiable si son erreur ne dépasse pas 12 %, la tolérance annoncée en Q3.
+*Elvis Thym, `notebooks/Q4.ipynb`*
 
-**Résultat.** Aucun mois n'est biaisé : les 12 intervalles de confiance contiennent 0. La grille se trompe en précision, pas en sens : de 9,6 % d'erreur en juillet à 14,1 % en avril. Six mois sont fiables (mars, juillet, août, octobre, novembre, décembre) et six sont imprécis (janvier, février, avril, mai, juin, septembre). En haute saison, seul juin dépasse la tolérance (12,7 %). L'erreur vient du 3 étoiles (16,5 %), pas du 5 étoiles (7,4 %).
+**Compréhension.** Savoir sur quels mois la grille de la Q3 peut s'appliquer sans contrôle, et sur lesquels un tarif faux risquerait de passer inaperçu, en particulier en haute saison.
 
-**Décision.** Aucune correction automatique : il n'y a pas de biais à corriger. Validation manuelle par le revenue manager des prix 3 étoiles sur les six mois imprécis, juin en priorité. Application directe de la grille partout ailleurs, dont les 4 et 5 étoiles toute l'année.
+**Méthode.** Prédictions hors échantillon (`cross_val_predict`, les mêmes 5 plis qu'en Q3), pour que chaque réservation soit jugée par un modèle qui ne l'a jamais vue. Pour chaque mois, chaque saison et chaque catégorie : erreur moyenne en euros et en pourcentage, puis biais, c'est-à-dire réel moins prédit, avec un intervalle de confiance à 95 %.
 
-**Gain.** Le contrôle manuel porte sur 19 % des réservations au lieu de toutes. Les 81 % restants, dont toute la haute saison en 4 et 5 étoiles, sont tarifés automatiquement avec une erreur connue.
+**Pourquoi celle-là.** Avec 54 à 87 réservations par mois, une moyenne seule ne distingue pas une vraie dérive d'un écart dû au hasard. C'est l'intervalle de confiance qui tranche, et c'est lui qui permet de conclure qu'aucun mois n'est réellement biaisé.
+
+**Vérifications.** L'erreur globale est identique à celle de la Q3, 19,09 € et 12,0 %, ce qui valide la cohérence des deux notebooks. Les effectifs sont affichés à côté de chaque erreur. Le seuil de classement a été écrit avant de classer, puis testé en sensibilité de 10 % à 15 %.
+
+**Résultat.** **6 mois fiables** (mars, juillet, août, octobre, novembre, décembre), **6 mois imprécis** (janvier, février, avril, mai, juin, septembre, de 12,1 % à 14,1 % d'erreur) et **0 mois biaisé**. En haute saison, seul juin dépasse la tolérance. L'écart décisif n'est d'ailleurs pas le mois mais la catégorie : **16,5 % d'erreur en 3 étoiles contre 7,4 % en 5 étoiles**.
+
+**Décision.** Pas de correction automatique, puisque aucun biais n'est significatif : corriger reviendrait à corriger du bruit. Validation manuelle par le revenue manager des prix **3 étoiles** sur les six mois imprécis, juin en priorité. Application directe de la grille partout ailleurs, notamment en 4 et 5 étoiles toute l'année, et sur juillet, août et décembre.
+
+**Gain.** Le contrôle manuel est concentré là où il sert : il porte sur **19 % des réservations** au lieu de la totalité. Les 81 % restants, dont toute la haute saison en 4 et 5 étoiles, sont tarifés automatiquement avec une erreur connue.
+
+**Limites.** Les cases mois × catégorie sont petites, de 13 à 39 réservations : le classement de chaque case reste fragile et sera à refaire avec une année de données de plus. L'imprécision des 3 étoiles n'est expliquée par aucune variable actuelle ; un effet propre à chaque hôtel, la taille ou la distance à la gare restent à tester. Le seuil de 12 % est un choix métier, à valider avec le revenue manager.
 
 Détail : `notebooks/Q4.ipynb`.
 
 ### Q5. Prédire l'annulation à la réservation
 
-**Méthode.** Quatre modèles du cours (régression logistique, kNN, arbre de décision, forêt aléatoire) comparés en validation croisée stratifiée à 5 plis, mesurés par l'AUC et le score de Brier (la justesse est trompeuse : 74 % sans rien apprendre). Réglage du kNN et de l'arbre par validation croisée, puis test de parcimonie.
+*Kadidiatou Ibrahima Bagayoko, `notebooks/Q5.ipynb`*
 
-**Résultat.** Le délai de réservation seul prédit le mieux (AUC de 0,652, contre 0,609 à 0,633 pour les modèles à 16 variables). Chaque mois d'avance multiplie la cote d'annulation par 1,5. Probabilités bien calibrées hors échantillon (26,1 % prédit contre 26,1 % observé).
+**Compréhension.** La direction veut savoir, dès la réservation, si celle-ci risque d'être annulée, pour décider combien de chambres elle peut revendre et sur quelles réservations agir.
 
-**Décision.** Un risque de 30 % correspond à 61 jours : au-delà de 60 jours avant l'arrivée, tarif avec acompte. Ce seuil rejoint ceux des questions 2 et 8.
+**Méthode.** Quatre modèles de classification vus en cours, régression logistique, kNN, arbre de décision et forêt aléatoire, comparés en validation croisée stratifiée à 5 plis, toute la préparation des données étant placée dans le pipeline pour éviter la moindre fuite. Mesures retenues : AUC et score de Brier, parce que la justesse est trompeuse ici, 74 % sans rien apprendre. Réglage du k du kNN et de la profondeur de l'arbre par validation croisée, puis test de parcimonie.
 
-**Gain.** Environ 14 300 € conservés sur l'échantillon, soit près de 1 200 € par mois, avec un acompte de 30 % sur les réservations alertées.
+**Pourquoi celle-là.** Le modèle retenu est une **régression logistique sur le seul délai de réservation**. Il est à la fois le plus performant, AUC de 0,652 contre 0,609 à 0,633 pour les modèles à 16 variables, et le plus simple à expliquer : ici, ajouter des variables dégrade le résultat au lieu de l'améliorer.
+
+**Vérifications.** Comparaison systématique au modèle naïf. Écarts entre modèles mis en regard de leur variation d'un pli à l'autre, pour ne pas conclure sur du bruit. Probabilités calculées hors échantillon. Calibration globale exacte, 26,1 % prédit contre 26,1 % observé, et bonne sur les groupes les plus risqués. Rapport de cotes cohérent avec celui de la Q2.
+
+**Résultat.** Chaque mois d'avance multiplie la cote d'annulation par 1,5. Le risque passe de **16 % pour une réservation de dernière minute à 39 % à 90 jours et 68 % à 180 jours**. Au seuil de 30 %, le modèle alerte 27 % des réservations et anticipe 41 % des annulations, avec une précision de 40 % contre 26 % au hasard.
+
+**Décision.** Un risque de 30 % correspond à un délai de **61 jours**. Règle pour le moteur de réservation : au-delà de 60 jours avant l'arrivée, tarif avec acompte. Les probabilités par réservation alimentent la règle de surréservation de la Q6.
+
+**Gain.** Les annulations anticipées par l'alerte représentent 47 700 € de chiffre d'affaires, soit 41 % du chiffre d'affaires annulé de l'échantillon. Un acompte de 30 % sur ces réservations en conserverait environ **14 300 €, soit près de 1 200 € par mois** sur les 12 mois couverts. L'estimation est prudente : un acompte dissuade aussi une partie des annulations.
+
+**Limites.** Une AUC de 0,65 reste modeste : le modèle estime un risque moyen par groupe de réservations, pas le comportement d'un client donné. Deux données l'amélioreraient nettement, la date exacte de l'annulation, pour isoler les annulations tardives qui sont les seules vraiment coûteuses, et l'historique d'annulation de chaque client.
 
 Détail : `notebooks/Q5.ipynb`. Probabilités exportées : `data/clean/proba_annulation.csv`.
 
 ### Q6. La règle de surréservation par hôtel
 
-**Méthode.** Taux d'annulation de chaque hôtel issu du modèle de la question 5, puis règle par la loi binomiale : on retient le plus grand nombre de chambres vendues en plus tel que le risque de refuser au moins un client reste sous 20 % (un refus coûte 4 fois le prix de la nuit). Hypothèse prudente : 25 % des annulations sont tardives.
+*Kadidiatou Ibrahima Bagayoko, `notebooks/Q6.ipynb`*
 
-**Vérification clé.** Les écarts de taux bruts entre hôtels (de 7 % à 50 %) sont exactement ceux du hasard (écart-type de 0,087 observé contre 0,088 attendu) : surréserver sur les taux bruts reviendrait à parier sur du bruit.
+**Compréhension.** Combien de chambres chaque hôtel peut-il vendre au-delà de sa capacité pour compenser les annulations, sans exposer ses clients à un refus à l'arrivée, qui coûte bien plus cher qu'une chambre vide ?
 
-**Résultat.** 317 chambres surréservables sur 6 003 (5,3 % de la capacité), de 2 à 22 chambres selon l'hôtel. La part d'annulations tardives pèse bien plus que le coût d'un refus : de 25 % à 100 % d'annulations tardives, la surréservation possible passe de 5 % à 31 %.
+**Méthode.** Taux d'annulation de chaque hôtel issu du modèle de la Q5. Pour un hôtel de C chambres qui en vend C + k, le nombre de clients présents suit une loi binomiale. On retient le plus grand k tel que la probabilité de refuser au moins un client reste sous le seuil donné par les coûts : 1 / (1 + 4) = 20 %, un refus coûtant 4 fois le prix de la nuit. Seules les annulations tardives laissent une chambre vide : on en retient prudemment 25 %.
 
-**Décision et gain.** Un plafond par hôtel (`data/clean/regle_surreservation.csv`). Sur une nuit complète, 286 des 389 chambres laissées vides sont récupérées, pour environ 10 clients refusés sur le groupe : gain net de 46 200 €. Première amélioration : enregistrer la date de chaque annulation.
+**Pourquoi celle-là.** La loi binomiale donne le risque exact, sans simulation, et le seuil de 20 % se déduit directement du rapport de coûts au lieu d'être choisi à la main.
+
+**Vérifications.** Les écarts de taux bruts entre hôtels, de 7 % à 50 %, sont exactement ceux que produirait le hasard : écart-type observé de 0,087 contre 0,088 attendu. Les taux bruts n'ont donc pas été utilisés, car ils auraient fait surréserver sur du bruit. Sensibilité testée sur le coût d'un refus, 2, 4 ou 8 fois le prix, et sur la part d'annulations tardives, 25 %, 50 % ou 100 %. Bilan calculé en espérance exacte avec la loi binomiale.
+
+**Résultat.** **317 chambres surréservables sur 6 003**, soit 5,3 % de la capacité, de 2 chambres (3,2 %) à 22 chambres (6,5 %) selon l'hôtel. Les grands hôtels, et ceux dont la clientèle réserve loin, peuvent surréserver davantage.
+
+**Décision.** Chaque hôtel applique son propre plafond de surréservation (`data/clean/regle_surreservation.csv`), révisé dès que Valmont enregistrera la date des annulations.
+
+**Gain.** Sur une nuit où les 32 hôtels sont complets en réservations, la règle récupère **286 des 389 chambres** laissées vides par les annulations tardives, pour environ 10 clients refusés sur l'ensemble du groupe : **46 200 € de gain net par nuit complète**, coût des refus déduit. C'est un plancher, fondé sur l'hypothèse prudente de 25 % d'annulations tardives.
+
+**Limites.** Le résultat dépend surtout de la part d'annulations tardives : selon qu'elle vaut 25 %, 50 % ou 100 %, la surréservation possible passe de 5 % à 12 %, puis à 31 % de la capacité. Le fichier ne contenant pas la date d'annulation, l'enregistrer est la première amélioration à mener. Le gain annuel demande en outre le nombre de nuits complètes de chaque hôtel.
 
 Détail : `notebooks/Q6.ipynb`.
 
 ### Q7. Les vrais types de séjours
 
-*Wenceslas Bouity, `notebooks/Q7.ipynb`, branche `q7-types-sejours`*
+*Wenceslas Bouity, `notebooks/Q7.ipynb`*
 
 **Compréhension.** Les trois segments déclarés à la réservation (affaires, loisir, groupe) décrivent-ils vraiment la façon dont les clients réservent, et combien de types faut-il distinguer pour piloter une politique commerciale ?
 
 **Méthode.** Classification non supervisée sur les trois variables continues qui décrivent le séjour au moment où il est réservé : nombre de nuits, nombre de personnes, délai de réservation, centrées et réduites pour peser le même poids. Trois exclusions, chacune motivée : le segment déclaré, parce que c'est l'étiquette mise en doute ; l'annulation, parce que c'est un résultat, gardé pour la validation ; le prix de la nuit, parce que 89 % de sa variance vient de la catégorie de l'hôtel (eta² = 0,887) : il décrit l'hôtel, pas le séjour. Le nombre de groupes est fixé par la convergence de deux critères chiffrés puis confirmé par une épreuve de stabilité, pas choisi à l'œil sur un seul graphique.
+
+**Pourquoi celle-là.** K-means convient à trois variables numériques continues, et le centre de chaque groupe se lit directement en nuits, en personnes et en jours : c'est une typologie qu'un hôtelier peut appliquer à la main. Pour le nombre de groupes, le coude juge la compacité et la silhouette la séparation ; deux critères qui ne mesurent pas la même chose valent mieux qu'une seule courbe.
 
 **Choix de k.** Deux critères qui ne mesurent pas la même chose désignent le même k = 4 : le coude de l'inertie, qui juge la compacité des groupes (baisse de 300 en passant à 4 groupes, 112 seulement pour le cinquième), et la silhouette, qui juge leur séparation (maximale à 0,437, contre 0,418 à k = 3). Ni l'un ni l'autre ne désigne 3. À k = 4, le plus petit type compte encore 126 réservations, assez pour porter une condition commerciale. La stabilité tranche ensuite.
 
@@ -145,11 +203,13 @@ Le quatrième type n'existe pas dans la typologie actuelle : il est dilué dans 
 
 ### Q8. Une politique par type de séjour
 
-*Wenceslas Bouity, `notebooks/Q8.ipynb`, branche `q8-politiques`*
+*Wenceslas Bouity, `notebooks/Q8.ipynb`*
 
 **Compréhension.** Pour chacun des quatre types identifiés en Q7 : ce qu'il rapporte, ce qu'il coûte en annulations, quand il remplit l'hôtel, et la condition de vente à lui appliquer. Plus la question posée par la direction : qui remplit les nuits de semaine ?
 
 **Méthode.** Profil chiffré de chaque type sur les variables laissées hors de la classification en Q7 : prix, annulation, services, semaine. C'est précisément parce qu'elles n'ont pas servi à construire les types qu'elles peuvent les décrire sans circularité. Le revenu potentiel (prix de la nuit × nombre de nuits) est décomposé en revenu réalisé et revenu annulé, pour hiérarchiser les types par leur coût réel en euros et non par leur taux. Chaque écart est testé avant d'être interprété : intervalles de Wilson sur les taux d'annulation, khi-deux sur la semaine et les services, correction de Bonferroni sur les comparaisons deux à deux.
+
+**Pourquoi celle-là.** Décrire les types par les variables écartées en Q7 est la seule façon d'éviter la circularité : elles n'ont pas servi à construire les groupes, elles peuvent donc les juger. Et la conversion en euros est indispensable, parce qu'un taux d'annulation élevé sur un petit panier coûte moins cher qu'un taux moyen sur un gros.
 
 **Vérifications.** Jointure contrôlée (794 lignes des deux côtés). Les intervalles de confiance du type le plus sûr et du plus risqué ne se recouvrent pas ; ceux des deux types individuels se recouvrent, et aucune différence de risque n'en est tirée. Le lien entre type et semaine n'est pas significatif (p = 0,094) : c'est écrit comme tel. Le seuil opérationnel est validé sur le fichier : au-delà de 60 jours, 217 réservations visées, 39,6 % d'annulation contre 21,0 % à 60 jours ou moins. Le gain est assorti d'un seuil de rentabilité calculé.
 
@@ -180,9 +240,14 @@ La règle des 60 jours est directement applicable dans le moteur de réservation
 **Limites et axes d'amélioration.** Le gain repose sur une hypothèse comportementale : un acompte réduit les annulations. Aucune donnée du fichier ne permet de la tester, d'où la fourchette et le seuil de rentabilité, et un test A/B sur deux mois pour trancher. Les probabilités individuelles de la Q5 permettraient de remplacer le seuil unique de 60 jours par un seuil calibré par hôtel. Le chiffrage ne couvre que le revenu chambre, faute de données sur le prix des services et le coût d'un délogement : il sous-estime donc le gain réel.
 
 ### Q9. Les réservations à bloquer
+
+*Anaelle Tuebou Kamga, `notebooks/Q9.ipynb`*
+
 **Compréhension.** Il faut séparer les réservations impossibles (erreurs de saisie), à bloquer, des réservations rares mais réelles, à ne pas perdre. Le problème est non supervisé.
 
 **Méthode.** Quatre règles métier : plus de 30 nuits, prix nul, prix à plus de 50 % de la médiane de sa catégorie et de sa saison, plus de 4 personnes hors groupe. Puis DBSCAN sur les variables standardisées (nuits, personnes, écart de prix, délai), avec les points de bruit (-1) comme atypiques. On choisit min_samples = 8, et eps = 1,0 au coude de la courbe des distances au 8e voisin.
+
+**Pourquoi celle-là.** Le problème est non supervisé : aucune ligne n'est étiquetée « erreur de saisie ». DBSCAN convient parce qu'il ne demande pas le nombre de groupes à l'avance et qu'il isole explicitement le bruit, qui est précisément ce qu'on cherche. Les quatre règles métier restent nécessaires à côté : elles sont auditables et opposables, là où un point de bruit ne se justifie pas devant un directeur d'hôtel.
 
 **Vérifications.** R1 et R2 retrouvent exactement les 6 anomalies du socle. DBSCAN les classe aussi toutes les 6 en bruit, et le reste vrai pour eps entre 0,8 et 1,2. Les dossiers signalés par DBSCAN seul sont des réservations très anticipées, souvent des groupes, donc des clients réels.
 
@@ -193,6 +258,7 @@ La règle des 60 jours est directement applicable dans le moteur de réservation
 **Gain.** La charge est faible (environ 2 à 3 dossiers par mois). La grille tarifaire et la surréservation sont protégées des lignes impossibles. Les dossiers vérifiés, qui s'annulent à 40 % contre 26 %, peuvent recevoir un acompte.
 
 **Limites.** Les dossiers sont comptés par mois de séjour, car la date de réservation n'est pas connue. Les seuils des règles sont à valider avec les directeurs d'hôtel.
+
 ## 4. Synthèse : la nouvelle politique commerciale
 
 Les neuf questions aboutissent à une seule chaîne de décision, appliquée à chaque demande de réservation, dans cet ordre.
@@ -225,9 +291,38 @@ Les neuf questions aboutissent à une seule chaîne de décision, appliquée à 
 
 ## 5. Structure du dépôt et reproduction
 
-- `data/raw/` : fichiers d'origine, jamais modifiés
-- `data/clean/` : fichier nettoyé commun
-- `notebooks/` : un notebook par bloc de questions
-- `slides/` : support de soutenance. `Valmont_soutenance.pptx` est le deck unifié du groupe, des questions 1 à 9 et la synthèse, avec son export `Valmont_soutenance.pdf` et les figures sous `slides/figures/`
+```
+data/raw/      fichiers d'origine, jamais modifiés
+data/clean/    fichier propre commun et les quatre livrables exportés par les notebooks
+notebooks/     le socle commun, puis un notebook par question
+slides/        Valmont_soutenance.pptx et .pdf, le deck unifié Q1 à Q9, et ses figures
+```
 
-Installation : `pip install -r requirements.txt`
+**Les quatre fichiers produits par les notebooks** et consommés par les autres :
+
+| Fichier | Produit par | Consommé par |
+| --- | --- | --- |
+| `data/clean/valmont_clean.csv` | `00_analyse_exploratoire.ipynb` | toutes les questions |
+| `data/clean/grille_tarifaire.csv` | `Q3.ipynb` | Q4 |
+| `data/clean/proba_annulation.csv` | `Q5.ipynb` | Q6 |
+| `data/clean/q7_types_sejours.csv` | `Q7.ipynb` | Q8 |
+| `data/clean/regle_surreservation.csv` | `Q6.ipynb` | synthèse |
+
+**Reproduire les résultats**
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate        # sous Linux ou macOS : source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Puis, dans VS Code ou Jupyter, avec le noyau `.venv` : **Restart and Run All** sur
+`00_analyse_exploratoire.ipynb` d'abord, puis sur les notebooks de question.
+
+L'ordre compte à trois endroits seulement, à cause des fichiers du tableau ci-dessus :
+**00 avant tout le reste**, **Q3 avant Q4**, **Q5 avant Q6** et **Q7 avant Q8**. Les autres
+questions sont indépendantes et peuvent être relancées dans n'importe quel ordre.
+
+Tous les tirages aléatoires sont fixés par `random_state = 42` : une relance complète redonne
+exactement les chiffres de ce README. `requirements-lock.txt` contient les versions exactes
+utilisées, si une relance devait donner autre chose.
