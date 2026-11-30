@@ -179,10 +179,10 @@ Les neuf questions aboutissent à une seule chaîne de décision, appliquée à 
 | --- | --- | --- | --- |
 | 1. Contrôler | Blocage automatique au-delà de 30 nuits ou pour un prix à 0 €, vérification sous 24 h des autres dossiers atypiques | Q9 | Règles métier et DBSCAN |
 | 2. Fixer le prix | Prix de la grille avec une tolérance de ±12 %, validation manuelle des 3 étoiles sur les six mois imprécis, juin en priorité | Q3, Q4 | `grille_tarifaire.csv` |
-| 3. Fixer les conditions | Acompte non remboursable de 30 % au-delà de 60 jours de délai, échéancier et reconfirmation pour les groupes, aucune contrainte nouvelle pour les séjours individuels | Q1, Q2, Q5, Q7, Q8 | `proba_annulation.csv`, `q7_types_sejours.csv` |
+| 3. Fixer les conditions | Acompte non remboursable de 30 % au-delà de 60 jours de délai, échéancier et reconfirmation pour les groupes, aucune contrainte nouvelle pour les séjours individuels réservés 60 jours ou moins à l'avance | Q1, Q2, Q5, Q7, Q8 | `proba_annulation.csv`, `q7_types_sejours.csv` |
 | 4. Remplir l'hôtel | Surréservation plafonnée hôtel par hôtel : 317 chambres au total, soit 5,3 % de la capacité | Q6 | `regle_surreservation.csv` |
 
-**Un seuil confirmé par trois méthodes indépendantes.** Le seuil de 60 jours n'est pas un choix arbitraire. Les taux observés le font apparaître (Q2 : 40 % d'annulation au-delà contre 21 % en dessous). Le modèle prédictif le retrouve (Q5 : le risque atteint 30 % à 61 jours). Les types de séjours le confirment (Q8 : il couvre 100 % des réservations très anticipées, le type qui annule le plus). À l'inverse, le canal de vente n'a aucun lien avec l'annulation (Q1 : p = 0,60). La règle porte donc sur le délai, pas sur le canal.
+**Un seuil confirmé par trois méthodes indépendantes.** Le seuil de 60 jours n'est pas un choix arbitraire. Les taux observés le font apparaître (Q2 : 40 % d'annulation au-delà contre 21 % en dessous). Le modèle prédictif le retrouve (Q5 : le risque atteint 30 % à 61 jours). Les types de séjours le confirment (Q8 : il couvre 125 des 126 réservations très anticipées, le type qui annule le plus). À l'inverse, le canal de vente n'a aucun lien avec l'annulation (Q1 : p = 0,60). La règle porte donc sur le délai, pas sur le canal.
 
 **Ce que la politique rapporte**
 
