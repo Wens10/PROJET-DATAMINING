@@ -88,7 +88,7 @@ Détail : `notebooks/Q1.ipynb`.
 
 **Méthode.** Régression linéaire sur le logarithme du prix, avec la catégorie, la ville, le mois en variable catégorielle et le week-end. Le logarithme rend additifs des effets qui sont multiplicatifs, et donne des coefficients qui se lisent directement en pourcentage. Le modèle est comparé à une forêt aléatoire en validation croisée à 5 plis, erreurs calculées en euros. Le segment, le canal et le nombre de personnes sont écartés : leur apport est au plus de 2 €, et ils ne sont pas connus au moment de fixer un prix.
 
-**Pourquoi celle-là.** La forêt aléatoire est à la fois moins précise, 21,19 € d'erreur contre 19,09 €, et sujette au surapprentissage. Le modèle linéaire sur le log est ici plus juste et, surtout, défendable devant un client : chaque effet s'énonce en une phrase.
+**Pourquoi celle-là.** La forêt aléatoire est à la fois moins précise, 21,19 € d'erreur contre 19,09 €, et sujette au surapprentissage : 13,76 € d'erreur sur les données vues contre 21,19 € sur les autres. Le modèle linéaire sur le log est ici plus juste et, surtout, défendable devant un directeur : chaque effet s'énonce en une phrase.
 
 **Vérifications.** Erreurs mesurées hors échantillon uniquement. Résidus sans structure en fonction du prix prédit. Aucun des 32 hôtels ne présente de biais significatif. La hiérarchie des catégories est respectée dans 216 combinaisons sur 216. Les médianes de la grille sont cohérentes avec les médianes observées.
 
