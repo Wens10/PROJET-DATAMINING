@@ -98,7 +98,7 @@ Détail : `notebooks/Q1.ipynb`.
 
 **Gain.** 16 % des réservations honorées ont été vendues sous le plancher de la grille. Les ramener au plancher vaut au plus **2 900 € sur l'échantillon**, soit 0,9 % du chiffre d'affaires honoré. Le gain principal n'est pas ce montant : c'est de disposer d'un prix reproductible et défendable, qui sert de base à la Q4 et aux conditions par type de séjour de la Q8.
 
-**Limites.** La précision tombe à environ ±20 % en 3 étoiles : il faudrait des caractéristiques propres à chaque hôtel, ou une correction par hôtel. Le modèle prédit le prix médian d'un profil, puisqu'on repasse du logarithme par l'exponentielle : il est donc légèrement sous la moyenne, et une correction de retransformation, le smearing de Duan, est possible. Enfin la grille reproduit les prix pratiqués, pas le prix optimal : sans données sur la demande refusée, l'élasticité au prix reste hors de portée.
+**Limites.** L'erreur moyenne monte à 16,5 % en 3 étoiles (Q4). Un effet hôtel sur l'ensemble des 32 hôtels a été testé et dégrade l'erreur (19,45 € contre 19,09 €) ; un effet limité aux 3 étoiles, leur taille ou leur distance à la gare restent à tester. Le modèle prédit le prix médian d'un profil, puisqu'on repasse du logarithme par l'exponentielle : il est donc légèrement sous la moyenne, et une correction de retransformation, le smearing de Duan, est possible. Enfin la grille reproduit les prix pratiqués, pas le prix optimal : sans données sur la demande refusée, l'élasticité au prix reste hors de portée.
 
 Détail : `notebooks/Q3.ipynb`. Grille livrée : `data/clean/grille_tarifaire.csv`.
 
