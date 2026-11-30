@@ -77,6 +77,17 @@ Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vé
 Détail : `notebooks/Q3.ipynb`. Grille exportée : `data/clean/grille_tarifaire.csv` (32 hôtels × 12 mois × semaine ou week-end, soit 768 prix).
 
 ### Q4. Les périodes où la grille se trompe
+
+**Méthode.** Prédictions hors échantillon (`cross_val_predict`, mêmes 5 plis qu'en Q3) : chaque réservation est jugée par un modèle qui ne l'a pas vue. Pour chaque mois, saison et catégorie : erreur moyenne en euros et en pourcentage, et biais (prix réel moins prix prédit) avec un intervalle de confiance à 95 %, pour séparer une vraie dérive d'un écart dû au hasard. Seuil écrit avant de classer : un mois est fiable si son erreur ne dépasse pas 12 %, la tolérance annoncée en Q3.
+
+**Résultat.** Aucun mois n'est biaisé : les 12 intervalles de confiance contiennent 0. La grille se trompe en précision, pas en sens : de 9,6 % d'erreur en juillet à 14,1 % en avril. Six mois sont fiables (mars, juillet, août, octobre, novembre, décembre) et six sont imprécis (janvier, février, avril, mai, juin, septembre). En haute saison, seul juin dépasse la tolérance (12,7 %). L'erreur vient du 3 étoiles (16,5 %), pas du 5 étoiles (7,4 %).
+
+**Décision.** Aucune correction automatique : il n'y a pas de biais à corriger. Validation manuelle par le revenue manager des prix 3 étoiles sur les six mois imprécis, juin en priorité. Application directe de la grille partout ailleurs, dont les 4 et 5 étoiles toute l'année.
+
+**Gain.** Le contrôle manuel porte sur 19 % des réservations au lieu de toutes. Les 81 % restants, dont toute la haute saison en 4 et 5 étoiles, sont tarifés automatiquement avec une erreur connue.
+
+Détail : `notebooks/Q4.ipynb`.
+
 ### Q5. Prédire l'annulation à la réservation
 
 **Méthode.** Quatre modèles du cours (régression logistique, kNN, arbre de décision, forêt aléatoire) comparés en validation croisée stratifiée à 5 plis, mesurés par l'AUC et le score de Brier (la justesse est trompeuse : 74 % sans rien apprendre). Réglage du kNN et de l'arbre par validation croisée, puis test de parcimonie.
