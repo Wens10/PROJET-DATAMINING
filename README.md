@@ -98,7 +98,7 @@ Détail : `notebooks/Q1.ipynb`.
 
 **Gain.** 16 % des réservations honorées ont été vendues sous le plancher de la grille. Les ramener au plancher vaut au plus **2 900 € sur l'échantillon**, soit 0,9 % du chiffre d'affaires honoré. Le gain principal n'est pas ce montant : c'est de disposer d'un prix reproductible et défendable, qui sert de base à la Q4 et aux conditions par type de séjour de la Q8.
 
-**Limites.** L'erreur moyenne monte à 16,5 % en 3 étoiles (Q4). Un effet hôtel sur l'ensemble des 32 hôtels a été testé et dégrade l'erreur (19,45 € contre 19,09 €) ; un effet limité aux 3 étoiles, leur taille ou leur distance à la gare restent à tester. Le modèle prédit le prix médian d'un profil, puisqu'on repasse du logarithme par l'exponentielle : il est donc légèrement sous la moyenne, et une correction de retransformation, le smearing de Duan, est possible. Enfin la grille reproduit les prix pratiqués, pas le prix optimal : sans données sur la demande refusée, l'élasticité au prix reste hors de portée.
+**Limites.** L'erreur moyenne monte à 16,5 % en 3 étoiles (Q4). Un coefficient par hôtel a été testé et écarté : il dégrade l'erreur sur tout l'échantillon (19,45 € contre 19,09 €) et même en 3 étoiles (17,02 % contre 16,45 %). Comme il absorbe déjà toute caractéristique fixe de l'hôtel (taille, distance à la gare), l'imprécision est interne à chaque hôtel : la réduire demandera plus de réservations par hôtel, ou des informations sur la chambre vendue. Le modèle prédit le prix médian d'un profil, puisqu'on repasse du logarithme par l'exponentielle : il est donc légèrement sous la moyenne, et une correction de retransformation, le smearing de Duan, est possible. Enfin la grille reproduit les prix pratiqués, pas le prix optimal : sans données sur la demande refusée, l'élasticité au prix reste hors de portée.
 
 Détail : `notebooks/Q3.ipynb`. Grille livrée : `data/clean/grille_tarifaire.csv`.
 
@@ -120,7 +120,7 @@ Détail : `notebooks/Q3.ipynb`. Grille livrée : `data/clean/grille_tarifaire.cs
 
 **Gain.** Le contrôle manuel est concentré là où il sert : il porte sur **19 % des réservations** au lieu de la totalité. Les 81 % restants, dont toute la haute saison en 4 et 5 étoiles, sont tarifés automatiquement avec une erreur connue.
 
-**Limites.** Les cases mois × catégorie sont petites, de 13 à 39 réservations : le classement de chaque case reste fragile et sera à refaire avec une année de données de plus. L'imprécision des 3 étoiles n'est expliquée par aucune variable actuelle ; un effet hôtel sur l'ensemble des hôtels, testé en Q3, dégrade l'erreur (19,45 €) ; un effet limité aux 3 étoiles, leur taille ou leur distance à la gare restent à tester. Le seuil de 12 % est un choix métier, à valider avec le revenue manager.
+**Limites.** Les cases mois × catégorie sont petites, de 13 à 39 réservations : le classement de chaque case reste fragile et sera à refaire avec une année de données de plus. L'imprécision des 3 étoiles n'est expliquée par aucune variable actuelle ; ce n'est pas un écart de niveau entre hôtels, puisqu'un coefficient par hôtel, testé en Q3, ne la réduit pas (17,02 % contre 16,45 % en 3 étoiles). Le seuil de 12 % est un choix métier, à valider avec le revenue manager.
 
 Détail : `notebooks/Q4.ipynb`.
 
