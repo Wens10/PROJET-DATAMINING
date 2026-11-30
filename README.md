@@ -65,6 +65,17 @@ Pour chaque question : compréhension, méthode retenue, pourquoi celle-là, vé
 
 **Limites.** La date d'annulation est inconnue, alors que c'est l'annulation tardive qui coûte. Le seuil et le taux de l'acompte sont à valider avec le revenue manager.
 ### Q3. Un prix de nuitée défendable
+
+**Méthode.** Régression linéaire sur le logarithme du prix de la nuit, avec la catégorie, la ville, le mois (en catégorie) et le week-end : le logarithme rend additifs des effets multiplicatifs, et chaque coefficient se lit directement en pourcentage. Elle est comparée à une forêt aléatoire en validation croisée à 5 plis (`random_state=42`), avec des erreurs calculées en euros. Le segment, le canal et le nombre de personnes sont écartés : ils gagnent au plus 2 € d'erreur et ne sont pas connus au moment de fixer un prix.
+
+**Résultat.** La régression explique 91 % des écarts de prix (R² = 0,914) et se trompe de 19,09 € par nuit en moyenne, soit 12,0 %, contre 21,19 € pour la forêt, qui sur-apprend. Le prix tient en trois leviers : 4 étoiles +54 % et 5 étoiles +223 % par rapport à un 3 étoiles, haute saison (juin, juillet, août, décembre) +23 à +24 %, week-end +14 %. La ville n'a aucun effet une fois la catégorie prise en compte (p = 0,54). Aucun des 32 hôtels n'est systématiquement sur- ou sous-estimé, et la hiérarchie des étoiles est respectée dans les 216 combinaisons ville × mois × nuit.
+
+**Décision.** Valmont affiche le prix de la grille pour chaque demande, avec une tolérance de ±12 %. Tout prix accordé en dessous est justifié par écrit. Juillet passe en tarif de haute saison au même titre que juin, août et décembre.
+
+**Gain.** 16 % des réservations honorées ont été vendues sous le plancher de la grille. Les y ramener rapporterait au plus 2 900 € sur l'échantillon (0,9 % du chiffre d'affaires honoré), en supposant que ces clients auraient réservé quand même. Le gain principal est la cohérence : un prix reproductible et défendable, base de la Q4 et des conditions par type de séjour.
+
+Détail : `notebooks/Q3.ipynb`. Grille exportée : `data/clean/grille_tarifaire.csv` (32 hôtels × 12 mois × semaine ou week-end, soit 768 prix).
+
 ### Q4. Les périodes où la grille se trompe
 ### Q5. Prédire l'annulation à la réservation
 
