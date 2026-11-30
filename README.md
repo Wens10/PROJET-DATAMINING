@@ -120,7 +120,7 @@ Détail : `notebooks/Q3.ipynb`. Grille livrée : `data/clean/grille_tarifaire.cs
 
 **Gain.** Le contrôle manuel est concentré là où il sert : il porte sur **19 % des réservations** au lieu de la totalité. Les 81 % restants, dont toute la haute saison en 4 et 5 étoiles, sont tarifés automatiquement avec une erreur connue.
 
-**Limites.** Les cases mois × catégorie sont petites, de 13 à 39 réservations : le classement de chaque case reste fragile et sera à refaire avec une année de données de plus. L'imprécision des 3 étoiles n'est expliquée par aucune variable actuelle ; un effet propre à chaque hôtel, la taille ou la distance à la gare restent à tester. Le seuil de 12 % est un choix métier, à valider avec le revenue manager.
+**Limites.** Les cases mois × catégorie sont petites, de 13 à 39 réservations : le classement de chaque case reste fragile et sera à refaire avec une année de données de plus. L'imprécision des 3 étoiles n'est expliquée par aucune variable actuelle ; un effet hôtel sur l'ensemble des hôtels, testé en Q3, dégrade l'erreur (19,45 €) ; un effet limité aux 3 étoiles, leur taille ou leur distance à la gare restent à tester. Le seuil de 12 % est un choix métier, à valider avec le revenue manager.
 
 Détail : `notebooks/Q4.ipynb`.
 
