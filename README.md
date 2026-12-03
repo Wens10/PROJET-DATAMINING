@@ -14,6 +14,19 @@ Projet de fin de module Datamining (B3, ECE Paris), sujet 9.
 
 Chaque membre a écrit, commité et présente son propre code.
 
+**Soutenance** : [slides/Valmont_soutenance.pdf](slides/Valmont_soutenance.pdf)
+
+## En bref, pour la direction
+
+Un quart des réservations s'annulent, soit environ 115 000 € de revenu chambre perdu sur l'année. Ni le canal de vente ni la clientèle loisir ne l'expliquent : c'est le délai entre la réservation et l'arrivée. Nous recommandons quatre règles :
+
+| Règle | Ce qu'elle change | Ce qu'elle rapporte |
+| --- | --- | --- |
+| Conditions de vente | Acompte de 30 % au-delà de 60 jours, échéancier pour les groupes | 11 500 à 14 500 € par an |
+| Surréservation | Un plafond par hôtel, 317 chambres au total | 46 200 € par nuit complète |
+| Prix | Une grille de 768 prix, juste à 12 % près | 19 % des prix seulement à vérifier |
+| Contrôle | Blocage des dossiers impossibles | 2 à 3 dossiers par mois à examiner |
+
 ## 1. Contexte
 
 Le Groupe Valmont exploite 32 hôtels de 3 à 5 étoiles en France. La direction veut remplacer l'intuition de son revenue manager par des règles chiffrées : tarification, surréservation, conditions par type de séjour.
@@ -295,7 +308,7 @@ Les neuf questions aboutissent à une seule chaîne de décision, appliquée à 
 data/raw/      fichiers d'origine, jamais modifiés
 data/clean/    fichier propre commun et les quatre livrables exportés par les notebooks
 notebooks/     le socle commun, puis un notebook par question
-slides/        Valmont_soutenance.pptx et .pdf, le deck unifié Q1 à Q9, et ses figures
+slides/        Valmont_soutenance.pdf, le deck de soutenance (18 slides), et les figures
 ```
 
 **Les quatre fichiers produits par les notebooks** et consommés par les autres :
