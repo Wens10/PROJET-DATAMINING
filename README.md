@@ -24,7 +24,7 @@ Un quart des réservations s'annulent, soit environ 115 000 € de revenu chambr
 | --- | --- | --- |
 | Conditions de vente | Acompte de 30 % au-delà de 60 jours, échéancier pour les groupes | 11 500 à 14 500 € par an |
 | Surréservation | Un plafond par hôtel, 317 chambres au total | 46 200 € par nuit complète |
-| Prix | Une grille de 768 prix, juste à 12 % près | 19 % des prix seulement à vérifier |
+| Prix | Une grille de 768 prix, juste à 12 % près | 19 % des réservations seulement avec un prix à vérifier |
 | Contrôle | Blocage des dossiers impossibles | 2 à 3 dossiers par mois à examiner |
 
 ## Sommaire
