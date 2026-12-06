@@ -24,8 +24,26 @@ Un quart des réservations s'annulent, soit environ 115 000 € de revenu chambr
 | --- | --- | --- |
 | Conditions de vente | Acompte de 30 % au-delà de 60 jours, échéancier pour les groupes | 11 500 à 14 500 € par an |
 | Surréservation | Un plafond par hôtel, 317 chambres au total | 46 200 € par nuit complète |
-| Prix | Une grille de 768 prix, juste à 12 % près | 19 % des prix seulement à vérifier |
+| Prix | Une grille de 768 prix, juste à 12 % près | 19 % des réservations seulement avec un prix à vérifier |
 | Contrôle | Blocage des dossiers impossibles | 2 à 3 dossiers par mois à examiner |
+
+## Sommaire
+
+- [En bref, pour la direction](#en-bref-pour-la-direction)
+- [1. Contexte](#1-contexte)
+- [2. Données et décisions de nettoyage](#2-données-et-décisions-de-nettoyage)
+- [3. Réponses aux neuf questions](#3-réponses-aux-neuf-questions)
+  - [Q1. Ce qui distingue une réservation annulée d'une réservation honorée](#q1-ce-qui-distingue-une-réservation-annulée-dune-réservation-honorée)
+  - [Q2. Réserver tôt, est-ce un client sûr ?](#q2-réserver-tôt-est-ce-un-client-sûr-)
+  - [Q3. Un prix de nuitée défendable](#q3-un-prix-de-nuitée-défendable)
+  - [Q4. Les périodes où la grille se trompe](#q4-les-périodes-où-la-grille-se-trompe)
+  - [Q5. Prédire l'annulation à la réservation](#q5-prédire-lannulation-à-la-réservation)
+  - [Q6. La règle de surréservation par hôtel](#q6-la-règle-de-surréservation-par-hôtel)
+  - [Q7. Les vrais types de séjours](#q7-les-vrais-types-de-séjours)
+  - [Q8. Une politique par type de séjour](#q8-une-politique-par-type-de-séjour)
+  - [Q9. Les réservations à bloquer](#q9-les-réservations-à-bloquer)
+- [4. Synthèse : la nouvelle politique commerciale](#4-synthèse--la-nouvelle-politique-commerciale)
+- [5. Structure du dépôt et reproduction](#5-structure-du-dépôt-et-reproduction)
 
 ## 1. Contexte
 
@@ -101,7 +119,7 @@ Détail : `notebooks/Q1.ipynb`.
 
 **Méthode.** Régression linéaire sur le logarithme du prix, avec la catégorie, la ville, le mois en variable catégorielle et le week-end. Le logarithme rend additifs des effets qui sont multiplicatifs, et donne des coefficients qui se lisent directement en pourcentage. Le modèle est comparé à une forêt aléatoire en validation croisée à 5 plis, erreurs calculées en euros. Le segment, le canal et le nombre de personnes sont écartés : leur apport est au plus de 2 €, et ils ne sont pas connus au moment de fixer un prix.
 
-**Pourquoi celle-là.** La forêt aléatoire est à la fois moins précise, 21,19 € d'erreur contre 19,09 €, et sujette au surapprentissage. Le modèle linéaire sur le log est ici plus juste et, surtout, défendable devant un client : chaque effet s'énonce en une phrase.
+**Pourquoi celle-là.** La forêt aléatoire est à la fois moins précise, 21,19 € d'erreur contre 19,09 €, et sujette au surapprentissage : 13,76 € d'erreur sur les données vues contre 21,19 € sur les autres. Le modèle linéaire sur le log est ici plus juste et, surtout, défendable devant un directeur : chaque effet s'énonce en une phrase.
 
 **Vérifications.** Erreurs mesurées hors échantillon uniquement. Résidus sans structure en fonction du prix prédit. Aucun des 32 hôtels ne présente de biais significatif. La hiérarchie des catégories est respectée dans 216 combinaisons sur 216. Les médianes de la grille sont cohérentes avec les médianes observées.
 
@@ -111,7 +129,7 @@ Détail : `notebooks/Q1.ipynb`.
 
 **Gain.** 16 % des réservations honorées ont été vendues sous le plancher de la grille. Les ramener au plancher vaut au plus **2 900 € sur l'échantillon**, soit 0,9 % du chiffre d'affaires honoré. Le gain principal n'est pas ce montant : c'est de disposer d'un prix reproductible et défendable, qui sert de base à la Q4 et aux conditions par type de séjour de la Q8.
 
-**Limites.** La précision tombe à environ ±20 % en 3 étoiles : il faudrait des caractéristiques propres à chaque hôtel, ou une correction par hôtel. Le modèle prédit le prix médian d'un profil, puisqu'on repasse du logarithme par l'exponentielle : il est donc légèrement sous la moyenne, et une correction de retransformation, le smearing de Duan, est possible. Enfin la grille reproduit les prix pratiqués, pas le prix optimal : sans données sur la demande refusée, l'élasticité au prix reste hors de portée.
+**Limites.** L'erreur moyenne monte à 16,5 % en 3 étoiles (Q4). Un coefficient par hôtel a été testé et écarté : il dégrade l'erreur sur tout l'échantillon (19,45 € contre 19,09 €) et même en 3 étoiles (17,02 % contre 16,45 %). Comme il absorbe déjà toute caractéristique fixe de l'hôtel (taille, distance à la gare), l'imprécision est interne à chaque hôtel : la réduire demandera plus de réservations par hôtel, ou des informations sur la chambre vendue. Le modèle prédit le prix médian d'un profil, puisqu'on repasse du logarithme par l'exponentielle : il est donc légèrement sous la moyenne, et une correction de retransformation, le smearing de Duan, est possible. Enfin la grille reproduit les prix pratiqués, pas le prix optimal : sans données sur la demande refusée, l'élasticité au prix reste hors de portée.
 
 Détail : `notebooks/Q3.ipynb`. Grille livrée : `data/clean/grille_tarifaire.csv`.
 
@@ -133,7 +151,7 @@ Détail : `notebooks/Q3.ipynb`. Grille livrée : `data/clean/grille_tarifaire.cs
 
 **Gain.** Le contrôle manuel est concentré là où il sert : il porte sur **19 % des réservations** au lieu de la totalité. Les 81 % restants, dont toute la haute saison en 4 et 5 étoiles, sont tarifés automatiquement avec une erreur connue.
 
-**Limites.** Les cases mois × catégorie sont petites, de 13 à 39 réservations : le classement de chaque case reste fragile et sera à refaire avec une année de données de plus. L'imprécision des 3 étoiles n'est expliquée par aucune variable actuelle ; un effet propre à chaque hôtel, la taille ou la distance à la gare restent à tester. Le seuil de 12 % est un choix métier, à valider avec le revenue manager.
+**Limites.** Les cases mois × catégorie sont petites, de 13 à 39 réservations : le classement de chaque case reste fragile et sera à refaire avec une année de données de plus. L'imprécision des 3 étoiles n'est expliquée par aucune variable actuelle ; ce n'est pas un écart de niveau entre hôtels, puisqu'un coefficient par hôtel, testé en Q3, ne la réduit pas (17,02 % contre 16,45 % en 3 étoiles). Le seuil de 12 % est un choix métier, à valider avec le revenue manager.
 
 Détail : `notebooks/Q4.ipynb`.
 
