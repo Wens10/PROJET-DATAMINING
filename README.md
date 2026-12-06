@@ -27,6 +27,24 @@ Un quart des réservations s'annulent, soit environ 115 000 € de revenu chambr
 | Prix | Une grille de 768 prix, juste à 12 % près | 19 % des prix seulement à vérifier |
 | Contrôle | Blocage des dossiers impossibles | 2 à 3 dossiers par mois à examiner |
 
+## Sommaire
+
+- [En bref, pour la direction](#en-bref-pour-la-direction)
+- [1. Contexte](#1-contexte)
+- [2. Données et décisions de nettoyage](#2-données-et-décisions-de-nettoyage)
+- [3. Réponses aux neuf questions](#3-réponses-aux-neuf-questions)
+  - [Q1. Ce qui distingue une réservation annulée d'une réservation honorée](#q1-ce-qui-distingue-une-réservation-annulée-dune-réservation-honorée)
+  - [Q2. Réserver tôt, est-ce un client sûr ?](#q2-réserver-tôt-est-ce-un-client-sûr-)
+  - [Q3. Un prix de nuitée défendable](#q3-un-prix-de-nuitée-défendable)
+  - [Q4. Les périodes où la grille se trompe](#q4-les-périodes-où-la-grille-se-trompe)
+  - [Q5. Prédire l'annulation à la réservation](#q5-prédire-lannulation-à-la-réservation)
+  - [Q6. La règle de surréservation par hôtel](#q6-la-règle-de-surréservation-par-hôtel)
+  - [Q7. Les vrais types de séjours](#q7-les-vrais-types-de-séjours)
+  - [Q8. Une politique par type de séjour](#q8-une-politique-par-type-de-séjour)
+  - [Q9. Les réservations à bloquer](#q9-les-réservations-à-bloquer)
+- [4. Synthèse : la nouvelle politique commerciale](#4-synthèse--la-nouvelle-politique-commerciale)
+- [5. Structure du dépôt et reproduction](#5-structure-du-dépôt-et-reproduction)
+
 ## 1. Contexte
 
 Le Groupe Valmont exploite 32 hôtels de 3 à 5 étoiles en France. La direction veut remplacer l'intuition de son revenue manager par des règles chiffrées : tarification, surréservation, conditions par type de séjour.
